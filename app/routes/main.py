@@ -12,13 +12,19 @@ async def main(request: Request):
     app_container = request.app.app_container
     config = app_container.config()
     templates = app_container.templates()
+    carbon_repo = app_container.repository.carbon()
 
+    lookups = sorted(await carbon_repo.read(), key=lambda k: -k["id"])
+    for i in lookups:
+        i["date"] = i["date"].strftime("%m-%d-%Y")
     app_host = f"http://{config['APP_HOST']}:{config['APP_PORT']}"
     return templates.TemplateResponse(
         "index.html",
         {
             "request": request,
             "app_host": app_host,
+            "history": [] if len(lookups) == 1 else lookups[1:],
+            "last_lookup": {} if not lookups else lookups[0],
         }
     )
 
@@ -32,9 +38,6 @@ async def get_carbon(request: Request):
     url = f"https://api.carbonintensity.org.uk/intensity/{date}"
     response = get(url=url)
 
-    index = response.json()
-    if not index.get('data'):
-        return {"data": "no data"}
     indexation = {
         "very low": 10,
         "low": 25,
@@ -42,10 +45,12 @@ async def get_carbon(request: Request):
         "high": 75,
         "very high": 100,
     }
-    index = index['data'][0]['intensity']['index']
-    value = indexation[index]
+    index = response.json()
+    if not index.get('data'):
+        index = "no data"
+        value = 0
+    else:
+        index = index['data'][0]['intensity']['index']
+        value = indexation[index]
 
     await carbon_repo.create(date, index, value)
-
-    # placeholder
-    return {"data": value}

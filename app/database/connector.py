@@ -1,5 +1,6 @@
 import aiopg
 from psycopg2.errors import OperationalError
+from psycopg2.extras import RealDictCursor
 from contextlib import asynccontextmanager
 
 
@@ -44,7 +45,7 @@ class PostgresConnector:
     @asynccontextmanager
     async def get_cursor(self):
         async with self.connect() as connection:
-            async with connection.cursor() as cursor:
+            async with connection.cursor(cursor_factory=RealDictCursor) as cursor:
                 yield cursor
 
     async def execute(self, query, values=None, result=None):

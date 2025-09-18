@@ -1,17 +1,24 @@
 <html>
 <head>
     <title>JumpApp</title>
-    <link href="{{ url_for('static', path='/css/style.css') }}"
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}">
 </head>
 <body>
 
 <div class="container-center">
     <form id="carbon">
-        <div><label>Choose a date to check carbon index:</label></div>
+        <div class="div-center"><label>Choose a date to check carbon index:</label></div>
 
-        <div><input type="date" id="date" name="date"></div>
-        <div><button type="button" onclick="getCarbon()">Get carbon</button></div>
+        <div class="div-center"><input type="date" id="date" name="date"></div>
+        <div class="div-center"><button type="button" onclick="getCarbon()">Get carbon</button></div>
     </form>
+
+    {% if not last_lookup %}
+        <p>No lookups were made</p>
+    {% else %}
+        <p>Carbon index was {{ last_lookup["value"] }} as of {{ last_lookup["date"] }}</p>
+    {% endif %}
+
 </div>
 
 <dialog>
@@ -34,6 +41,7 @@
         } catch(err) {
             document.getElementById('response').textContent = err;
         }
+        location.reload();
 
 
     };
