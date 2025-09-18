@@ -6,8 +6,38 @@
 <body>
 
 <div class="container-center">
+    <form id="carbon">
+        <div><label>Choose a date to check carbon index:</label></div>
 
+        <div><input type="date" id="date" name="date"></div>
+        <div><button type="button" onclick="getCarbon()">Get carbon</button></div>
+    </form>
 </div>
+
+<dialog>
+    <p>Error:</p>
+    <pre id="response"></pre>
+    <button onclick="location.reload()">OK</button>
+</dialog>
+
+<script>
+    async function getCarbon() {
+        var date = document.getElementById('date').value;
+        try {
+            var host = "{{api_host}}" + "/carbon";
+            var response = await fetch(host, {
+                method: "POST",
+                headers: { "Contenty-Type": "application/json" },
+                body: {"date": date}
+            });
+            const result = await response.json();
+        } catch(err) {
+            document.getElementById('response').textContent = err;
+        }
+
+
+    };
+</script>
 
 </body>
 </html>
