@@ -6,6 +6,9 @@
 <body>
 
 <div class="container-center">
+    <input id="last-date" type="hidden">
+    <input id="last-value" type="hidden">
+
     <form id="carbon">
         <div class="div-center"><label>Choose a date to check carbon index:</label></div>
 
@@ -16,7 +19,7 @@
     <p id="carbon-index"></p>
 
     <table>
-        <tr>
+        <tr id="title-row">
             <th>Date</th>
             <th>Carbon level</th>
         </tr>
@@ -52,7 +55,35 @@
             } else {
                 var text = "No data could be gathered";
             }
-            document.getElementById('carbon-index').textContent = text;
+
+            var last_date = document.getElementById('last-date').value;
+            var last_value = document.getElementById('last-value').value;
+            date = date.split('-');
+            var first = date.shift();
+            date.push(first);
+            date = date.join('-');
+
+            if (!last_date) {
+                document.getElementById('carbon-index').textContent = text;
+                document.getElementById('last-date').value = date;
+                document.getElementById('last-value').value = result["value"];
+            } else {
+                var firstRow = document.getElementById('title-row');
+
+                var newRow = document.createElement('tr');
+                var firstCell = document.createElement('th');
+                firstCell.textContent = last_date;
+                var secondCell = document.createElement('th');
+                secondCell.textContent = last_value;
+                newRow.appendChild(firstCell);
+                newRow.appendChild(secondCell);
+                firstRow.after(newRow);
+
+                document.getElementById('carbon-index').textContent = text;
+                document.getElementById('last-date').value = date;
+                document.getElementById('last-value').value = result["value"];
+             }
+
         } catch(err) {
             document.getElementById('response').textContent = err;
         }
