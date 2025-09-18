@@ -50,4 +50,5 @@ class PostgresConnector:
     async def execute(self, query, values=None, result=None):
         async with self.get_cursor() as cursor:
             await cursor.execute(query, values)
-            # TODO: fetchone/fetchall
+            if result == "fetchall":
+                return await cursor.fetchall()

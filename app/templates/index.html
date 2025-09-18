@@ -28,7 +28,7 @@
             var response = await fetch(host, {
                 method: "POST",
                 headers: { "Contenty-Type": "application/json" },
-                body: {"date": date}
+                body: JSON.stringify({date: date})
             });
             const result = await response.json();
         } catch(err) {

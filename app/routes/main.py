@@ -1,5 +1,7 @@
+from requests import get
 from fastapi.routing import APIRouter
 from fastapi import Request
+
 
 __all__ = ("router")
 router = APIRouter()
@@ -22,5 +24,28 @@ async def main(request: Request):
 
 @router.post("/carbon", status_code=200)
 async def get_carbon(request: Request):
+    carbon_repo = request.app.app_container.repository.carbon()
+
+    data = await request.json()
+    date = data["date"]
+
+    url = f"https://api.carbonintensity.org.uk/intensity/{date}"
+    response = get(url=url)
+
+    index = response.json()
+    if not index.get('data'):
+        return {"data": "no data"}
+    indexation = {
+        "very low": 10,
+        "low": 25,
+        "moderate": 50,
+        "high": 75,
+        "very high": 100,
+    }
+    index = index['data'][0]['intensity']['index']
+    value = indexation[index]
+
+    await carbon_repo.create(date, index, value)
+
     # placeholder
-    return {"carbon": 50}
+    return {"data": value}
