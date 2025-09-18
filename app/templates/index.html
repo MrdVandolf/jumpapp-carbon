@@ -13,11 +13,7 @@
         <div class="div-center"><button type="button" onclick="getCarbon()">Get carbon</button></div>
     </form>
 
-    {% if not last_lookup %}
-        <p>No lookups were made</p>
-    {% else %}
-        <p>Carbon index was {{ last_lookup["value"] }} as of {{ last_lookup["date"] }}</p>
-    {% endif %}
+    <p id="carbon-index"></p>
 
 </div>
 
@@ -38,10 +34,15 @@
                 body: JSON.stringify({date: date})
             });
             const result = await response.json();
+            if (result["value"] != 0) {
+                var text = "Carbon level: " + result["value"] + " (as of " + date + ")";
+            } else {
+                var text = "No data could be gathered";
+            }
+            document.getElementById('carbon-index').textContent = text;
         } catch(err) {
             document.getElementById('response').textContent = err;
         }
-        location.reload();
 
 
     };

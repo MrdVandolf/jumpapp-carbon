@@ -23,8 +23,7 @@ async def main(request: Request):
         {
             "request": request,
             "app_host": app_host,
-            "history": [] if len(lookups) == 1 else lookups[1:],
-            "last_lookup": {} if not lookups else lookups[0],
+            "history": lookups,
         }
     )
 
@@ -55,3 +54,4 @@ async def get_carbon(request: Request):
         value = indexation[index]
 
     await carbon_repo.create(date, index, value)
+    return {"value": value}
