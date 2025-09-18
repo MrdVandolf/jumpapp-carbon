@@ -3,10 +3,12 @@ import fastapi
 import sys
 import asyncio
 import uvicorn
+from starlette.staticfiles import StaticFiles
 
 from app.config_loader import load_config
 from app.container import AppContainer
 from app.migrations import migrate
+from app.routes import __routes__
 
 
 def setup():
@@ -25,7 +27,10 @@ def main(env, perform_migrations):
     config = load_config(env)
     app_container = init_container(config)
     app = fastapi.FastAPI()
-    app.container = app_container
+    app.app_container = app_container
+    app.mount("/static", StaticFiles(directory="static"), name="static")
+    for router in __routes__:
+        app.include_router(router)
 
     if perform_migrations:
         loop = asyncio.get_event_loop()
