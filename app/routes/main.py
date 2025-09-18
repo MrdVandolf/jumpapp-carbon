@@ -1,4 +1,4 @@
-from requests import get
+import aiohttp
 from fastapi.routing import APIRouter
 from fastapi import Request
 
@@ -36,7 +36,9 @@ async def get_carbon(request: Request):
     date = data["date"]
 
     url = f"https://api.carbonintensity.org.uk/intensity/{date}"
-    response = get(url=url)
+    async with aiohttp.ClientSession() as session:
+        async with session.get(url) as response:
+            index = await response.json()
 
     indexation = {
         "very low": 10,
@@ -45,7 +47,6 @@ async def get_carbon(request: Request):
         "high": 75,
         "very high": 100,
     }
-    index = response.json()
     if not index.get('data'):
         index = "no data"
         value = 0
